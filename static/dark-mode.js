@@ -13,13 +13,14 @@ function initDarkMode() {
   toggle.title = darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode';
   toggle.style.cssText = `
     position: fixed;
-    bottom: 20px;
+    top: 20px;
     right: 20px;
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    border: 2px solid #d97706;
-    background: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
     font-size: 24px;
     cursor: pointer;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);

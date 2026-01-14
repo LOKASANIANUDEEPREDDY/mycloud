@@ -19,7 +19,7 @@
       color: #2d2d2d;
     }
     .container {
-      max-width: 900px;
+      max-width: 1200px;
       margin: 0 auto;
     }
     h2 {
@@ -27,6 +27,47 @@
       margin-bottom: 2rem;
       font-size: 2.5rem;
     }
+    
+    /* Header with stats */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .stats-bar {
+      display: flex;
+      gap: 1rem;
+      background: white;
+      padding: 1rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 1.5rem;
+    }
+    
+    .stat-card {
+      flex: 1;
+      text-align: center;
+      padding: 0.5rem;
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #d97706;
+    }
+    
+    .stat-label {
+      font-size: 0.75rem;
+      color: #666;
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+    
+    /* Upload section with drag-drop */
     .upload-section {
       background: white;
       padding: 2rem;
@@ -34,12 +75,39 @@
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
       margin-bottom: 2rem;
     }
+    
+    .drag-drop-zone {
+      border: 3px dashed #e0d4c0;
+      border-radius: 12px;
+      padding: 3rem;
+      text-align: center;
+      transition: all 0.3s;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+    }
+    
+    .drag-drop-zone.dragover {
+      border-color: #d97706;
+      background: #fef3e2;
+      transform: scale(1.02);
+    }
+    
+    .drag-drop-zone.active {
+      background: #fafaf8;
+    }
+    
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    
     .upload-form {
       display: flex;
       gap: 1rem;
       align-items: center;
       flex-wrap: wrap;
     }
+    
     input[type="file"] {
       flex: 1;
       padding: 10px;
@@ -49,14 +117,7 @@
       cursor: pointer;
       min-width: 200px;
     }
-    input[type="file"]::-webkit-file-upload-button {
-      padding: 8px 16px;
-      background: #f5f1ea;
-      border: 1px solid #e0d4c0;
-      border-radius: 6px;
-      cursor: pointer;
-      margin-right: 10px;
-    }
+    
     button {
       padding: 10px 24px;
       background: linear-gradient(135deg, #ea580c 0%, #d97706 100%);
@@ -68,24 +129,95 @@
       cursor: pointer;
       transition: transform 0.2s, box-shadow 0.2s;
     }
+    
     button:hover {
       transform: translateY(-2px);
       box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
     }
+    
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    /* Bulk actions bar */
+    .bulk-actions {
+      display: none;
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      gap: 1rem;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .bulk-actions.show {
+      display: flex;
+    }
+    
+    .selected-count {
+      font-weight: 600;
+      color: #d97706;
+    }
+    
+    /* Files section */
     .files-section {
       background: white;
       padding: 2rem;
       border-radius: 12px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
     }
+    
     h3 {
       color: #2d2d2d;
       margin-bottom: 1rem;
       font-size: 1.3rem;
     }
+    
+    /* Search and filters */
+    .controls-bar {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 1rem;
+      align-items: center;
+    }
+    
+    @media (max-width: 768px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .search-box, select {
+      padding: 10px;
+      border: 2px solid #e0d4c0;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    
+    .search-box {
+      background: #fafaf8;
+    }
+    
+    select {
+      cursor: pointer;
+    }
+    
+    /* File list */
     ul {
       list-style: none;
     }
+    
     li {
       padding: 12px;
       margin-bottom: 8px;
@@ -95,73 +227,194 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 1rem;
     }
+    
     li:hover {
       background: #f5f1ea;
+      transform: translateX(4px);
     }
-    a {
-      color: #d97706;
-      text-decoration: none;
-      font-weight: 500;
+    
+    li.selected {
+      background: #fef3e2;
+      border-left: 4px solid #d97706;
+    }
+    
+    .file-checkbox {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+    
+    .file-info {
+      flex: 1;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 1rem;
+    }
+    
+    .file-thumbnail {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #f5f1ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    
+    .file-details {
       flex: 1;
     }
-    a:hover {
-      color: #ea580c;
+    
+    .file-name {
+      font-weight: 500;
+      color: #2d2d2d;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
     }
-    a::before {
-      content: "📄";
+    
+    .file-name:hover {
+      color: #d97706;
     }
-    .delete-btn {
+    
+    .file-meta {
+      font-size: 11px;
+      color: #999;
+      margin-top: 2px;
+    }
+    
+    .file-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    
+    .action-btn {
       background: none;
       border: none;
-      color: #ef4444;
-      font-size: 20px;
+      font-size: 18px;
       cursor: pointer;
       padding: 4px 8px;
       border-radius: 4px;
       transition: background 0.2s;
     }
+    
+    .action-btn:hover {
+      background: #f5f1ea;
+    }
+    
+    .preview-btn:hover {
+      background: #e3f2fd;
+    }
+    
     .delete-btn:hover {
       background: #fee2e2;
+      color: #ef4444;
     }
+    
+    /* Preview Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal.show {
+      display: flex;
+    }
+    
+    .modal-content {
+      max-width: 90%;
+      max-height: 90%;
+      position: relative;
+    }
+    
+    .modal-content img,
+    .modal-content video {
+      max-width: 100%;
+      max-height: 85vh;
+      border-radius: 8px;
+    }
+    
+    .modal-content iframe {
+      width: 90vw;
+      height: 85vh;
+      border: none;
+      border-radius: 8px;
+      background: white;
+    }
+    
+    .modal-close {
+      position: absolute;
+      top: -40px;
+      right: 0;
+      background: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-close:hover {
+      background: #f5f1ea;
+    }
+    
     .empty-state {
       text-align: center;
       padding: 3rem;
       color: #999;
     }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-    }
+    
     .logout-btn {
       padding: 10px 24px;
       background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
       color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
       text-decoration: none;
       display: inline-block;
     }
+    
     .logout-btn:hover {
       transform: translateY(-2px);
       box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
     }
-  </style>
-  <script>
-    function cancelUpload() {
-      document.getElementById('fileInput').value = '';
-      document.getElementById('uploadForm').reset();
+    
+    .progress-bar {
+      display: none;
+      width: 100%;
+      height: 4px;
+      background: #e0d4c0;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 1rem;
     }
-  </script>
+    
+    .progress-bar.show {
+      display: block;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #d97706, #ea580c);
+      width: 0%;
+      transition: width 0.3s;
+    }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -170,34 +423,75 @@
       <a href="/logout" class="logout-btn">Logout</a>
     </div>
     
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-value" id="totalFiles">{{ files|length }}</div>
+        <div class="stat-label">Total Files</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="uploadBandwidth">0 MB</div>
+        <div class="stat-label">Uploaded</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="downloadBandwidth">0 MB</div>
+        <div class="stat-label">Downloaded</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="totalBandwidth">0 MB</div>
+        <div class="stat-label">Total Bandwidth</div>
+      </div>
+    </div>
+    
+    <!-- Upload Section with Drag & Drop -->
     <div class="upload-section">
-      <h3>Upload Files</h3>
+      <h3>📤 Upload Files</h3>
+      
+      <div class="drag-drop-zone" id="dropZone">
+        <div class="upload-icon">☁️</div>
+        <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">Drag & Drop files here</p>
+        <p style="color: #999;">or click to browse</p>
+      </div>
+      
       <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form" id="uploadForm">
-        <input type="file" name="file" id="fileInput" multiple required>
+        <input type="file" name="file" id="fileInput" multiple style="display: none;">
         {% if role == 'private' %}
-        <input type="password" name="file_password" placeholder="🔒 File Password (optional)" style="flex: 0.5; min-width: 180px;">
+        <input type="password" name="file_password" id="filePassword" placeholder="🔒 File Password (optional)" style="flex: 0.5; min-width: 180px;">
         {% endif %}
-        <button type="submit">Upload</button>
+        <button type="submit" id="uploadBtn">Upload</button>
         <button type="button" onclick="cancelUpload()" style="background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);">Cancel</button>
       </form>
+      
       <p id="fileCount" style="margin-top: 0.5rem; color: #666; font-size: 14px;"></p>
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
     </div>
 
+    <!-- Bulk Actions Bar -->
+    <div class="bulk-actions" id="bulkActions">
+      <input type="checkbox" id="selectAll" class="file-checkbox">
+      <span class="selected-count"><span id="selectedCount">0</span> selected</span>
+      <button onclick="bulkDownload()" style="font-size: 14px; padding: 8px 16px;">⬇️ Download</button>
+      <button onclick="bulkDelete()" style="font-size: 14px; padding: 8px 16px; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">🗑️ Delete</button>
+      <button onclick="clearSelection()" style="font-size: 14px; padding: 8px 16px; background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);">✕ Clear</button>
+    </div>
+
+    <!-- Files Section -->
     <div class="files-section">
-      <h3>Your Files</h3>
+      <h3>📂 Your Files</h3>
       
       <!-- Search and Filter Controls -->
-      <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
-        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-          <input type="text" id="searchBox" placeholder="🔍 Search files..." 
-                 style="flex: 1; min-width: 200px; padding: 10px; border: 2px solid #e0d4c0; border-radius: 8px; font-size: 14px;">
-          <select id="sortBy" style="padding: 10px; border: 2px solid #e0d4c0; border-radius: 8px; font-size: 14px; cursor: pointer;">
+      <div class="controls-bar">
+        <div class="controls-grid">
+          <input type="text" id="searchBox" class="search-box" placeholder="🔍 Search files...">
+          <select id="sortBy" class="search-box">
             <option value="newest">Sort: Newest First</option>
             <option value="oldest">Sort: Oldest First</option>
             <option value="name-asc">Sort: Name (A-Z)</option>
             <option value="name-desc">Sort: Name (Z-A)</option>
           </select>
-          <select id="filterType" style="padding: 10px; border: 2px solid #e0d4c0; border-radius: 8px; font-size: 14px; cursor: pointer;">
+          <select id="filterType" class="search-box">
             <option value="all">All File Types</option>
             <option value="pdf">📄 PDF</option>
             <option value="image">🖼️ Images</option>
@@ -205,41 +499,53 @@
             <option value="document">📝 Documents</option>
             <option value="other">📦 Other</option>
           </select>
+          <button onclick="advancedSearch()" style="padding: 10px 16px; font-size: 14px;">🔎 Advanced</button>
         </div>
       </div>
       
       {% if files %}
         <ul id="fileList">
           {% for f in files %}
-            <li>
-              {% if role == 'admin' %}
-                <a href="/download/{{ f.path }}">
-                  <div>
-                    <div>
-                      {{ f.name }}
-                      {% if f.path in locks %}
-                      <span style="color: #FFD700; margin-left: 8px;">🔒</span>
-                      {% endif %}
-                    </div>
-                    <small style="color: #999; font-size: 11px;">📅 {{ f.date }}</small>
+            <li data-path="{{ f.path }}" data-name="{{ f.name }}" data-date="{{ f.date }}">
+              <input type="checkbox" class="file-checkbox" value="{{ f.path }}">
+              
+              <div class="file-info">
+                <div class="file-thumbnail">
+                  {% set ext = f.name.split('.')[-1].lower() %}
+                  {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'webp'] %}
+                    🖼️
+                  {% elif ext in ['mp4', 'webm', 'mov', 'avi'] %}
+                    🎥
+                  {% elif ext == 'pdf' %}
+                    📄
+                  {% elif ext in ['doc', 'docx', 'txt'] %}
+                    📝
+                  {% elif ext in ['zip', 'rar', '7z'] %}
+                    📦
+                  {% else %}
+                    📎
+                  {% endif %}
+                </div>
+                
+                <div class="file-details">
+                  <a href="/download/{{ f.path }}" class="file-name">{{ f.name }}</a>
+                  <div class="file-meta">
+                    📅 {{ f.date }}
+                    {% if f.path in locks %}
+                    <span style="color: #FFD700;">🔒</span>
+                    {% endif %}
                   </div>
-                </a>
+                </div>
+              </div>
+              
+              <div class="file-actions">
+                <button class="action-btn preview-btn" onclick="previewFile('{{ f.path }}', '{{ f.name }}', event)" title="Preview">👁️</button>
+                {% if role == 'admin' %}
                 <form action="/delete/{{ f.path }}" method="POST" style="display: inline;" onsubmit="return confirm('Delete {{ f.name }}?');">
-                  <button type="submit" class="delete-btn" title="Delete file">🗑️</button>
+                  <button type="submit" class="action-btn delete-btn" title="Delete">🗑️</button>
                 </form>
-              {% else %}
-                <span style="color: #2d2d2d; display: flex; align-items: center; gap: 8px;">
-                  <div>
-                    <div>
-                      📄 {{ f.name }}
-                      {% if f.path in locks %}
-                      <span style="color: #FFD700; margin-left: 8px;">🔒</span>
-                      {% endif %}
-                    </div>
-                    <small style="color: #999; font-size: 11px;">📅 {{ f.date }}</small>
-                  </div>
-                </span>
-              {% endif %}
+                {% endif %}
+              </div>
             </li>
           {% endfor %}
         </ul>
@@ -249,24 +555,262 @@
     </div>
   </div>
   
+  <!-- Preview Modal -->
+  <div class="modal" id="previewModal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closePreview()">✕</button>
+      <div id="previewContainer"></div>
+    </div>
+  </div>
+  
   <script>
+    // Drag & Drop functionality
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    
+    dropZone.addEventListener('click', () => fileInput.click());
+    
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+    
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      
+      const files = e.dataTransfer.files;
+      fileInput.files = files;
+      updateFileCount();
+    });
+    
     function cancelUpload() {
-      document.getElementById('fileInput').value = '';
-      document.getElementById('fileCount').textContent = '';
+      fileInput.value = '';
+      updateFileCount();
+      progressBar.classList.remove('show');
+      progressFill.style.width = '0%';
     }
     
-    // Show file count
-    document.getElementById('fileInput').addEventListener('change', function() {
-      const fileCount = this.files.length;
+    function updateFileCount() {
+      const fileCount = fileInput.files.length;
       const countText = document.getElementById('fileCount');
       if (fileCount > 0) {
         countText.textContent = fileCount === 1 ? '1 file selected' : `${fileCount} files selected`;
+        dropZone.classList.add('active');
       } else {
         countText.textContent = '';
+        dropZone.classList.remove('active');
+      }
+    }
+    
+    fileInput.addEventListener('change', updateFileCount);
+    
+    // Upload with progress
+    uploadForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(uploadForm);
+      progressBar.classList.add('show');
+      progressFill.style.width = '0%';
+      uploadBtn.disabled = true;
+      
+      const xhr = new XMLHttpRequest();
+      
+      xhr.upload.addEventListener('progress', (e) => {
+        if (e.lengthComputable) {
+          const percentComplete = (e.loaded / e.total) * 100;
+          progressFill.style.width = percentComplete + '%';
+        }
+      });
+      
+      xhr.addEventListener('load', () => {
+        if (xhr.status === 200 || xhr.status === 302) {
+          progressFill.style.width = '100%';
+          setTimeout(() => {
+            window.location.reload();
+          }, 500);
+        } else {
+          alert('Upload failed. Please try again.');
+          progressBar.classList.remove('show');
+          uploadBtn.disabled = false;
+        }
+      });
+      
+      xhr.addEventListener('error', () => {
+        alert('Upload error. Please try again.');
+        progressBar.classList.remove('show');
+        uploadBtn.disabled = false;
+      });
+      
+      xhr.open('POST', '/upload');
+      xhr.send(formData);
+    });
+    
+    // Bulk selection
+    const fileCheckboxes = document.querySelectorAll('.file-checkbox:not(#selectAll)');
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const bulkActionsBar = document.getElementById('bulkActions');
+    const selectedCountSpan = document.getElementById('selectedCount');
+    
+    function updateBulkActions() {
+      const selectedCount = Array.from(fileCheckboxes).filter(cb => cb.checked).length;
+      selectedCountSpan.textContent = selectedCount;
+      
+      if (selectedCount > 0) {
+        bulkActionsBar.classList.add('show');
+        fileCheckboxes.forEach(cb => {
+          if (cb.checked) {
+            cb.closest('li').classList.add('selected');
+          } else {
+            cb.closest('li').classList.remove('selected');
+          }
+        });
+      } else {
+        bulkActionsBar.classList.remove('show');
+      }
+      
+      selectAllCheckbox.checked = selectedCount === fileCheckboxes.length && selectedCount > 0;
+    }
+    
+    if (selectAllCheckbox) {
+      selectAllCheckbox.addEventListener('change', () => {
+        fileCheckboxes.forEach(cb => cb.checked = selectAllCheckbox.checked);
+        updateBulkActions();
+      });
+    }
+    
+    fileCheckboxes.forEach(cb => {
+      cb.addEventListener('change', updateBulkActions);
+    });
+    
+    function getSelectedFiles() {
+      return Array.from(fileCheckboxes)
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+    }
+    
+    function clearSelection() {
+      fileCheckboxes.forEach(cb => cb.checked = false);
+      selectAllCheckbox.checked = false;
+      updateBulkActions();
+    }
+    
+    async function bulkDownload() {
+      const files = getSelectedFiles();
+      if (files.length === 0) return;
+      
+      try {
+        const response = await fetch('/api/bulk/download', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({files})
+        });
+        
+        if (response.ok) {
+          const blob = await response.blob();
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'mycloud_files.zip';
+          a.click();
+          window.URL.revokeObjectURL(url);
+        } else {
+          alert('Download failed');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Download error');
+      }
+    }
+    
+    async function bulkDelete() {
+      const files = getSelectedFiles();
+      if (files.length === 0) return;
+      
+      if (!confirm(`Delete ${files.length} file(s)?`)) return;
+      
+      try {
+        const response = await fetch('/api/bulk/delete', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({files})
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          alert(`Deleted ${result.deleted} file(s)`);
+          window.location.reload();
+        } else {
+          alert('Delete failed');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Delete error');
+      }
+    }
+    
+    // File preview
+    function previewFile(filepath, filename, event) {
+      event.preventDefault();
+      event.stopPropagation();
+      
+      const ext = filename.split('.').pop().toLowerCase();
+      const previewContainer = document.getElementById('previewContainer');
+      const modal = document.getElementById('previewModal');
+      
+      previewContainer.innerHTML = '';
+      
+      if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext)) {
+        const img = document.createElement('img');
+        img.src = `/api/preview/${filepath}`;
+        previewContainer.appendChild(img);
+      } else if (['mp4', 'webm', 'mov'].includes(ext)) {
+        const video = document.createElement('video');
+        video.src = `/api/preview/${filepath}`;
+        video.controls = true;
+        video.autoplay = true;
+        previewContainer.appendChild(video);
+      } else if (ext === 'pdf') {
+        const iframe = document.createElement('iframe');
+        iframe.src = `/api/preview/${filepath}`;
+        previewContainer.appendChild(iframe);
+      } else {
+        previewContainer.innerHTML = '<div style="color: white; padding: 2rem; text-align: center;">Preview not available for this file type</div>';
+      }
+      
+      modal.classList.add('show');
+    }
+    
+    function closePreview() {
+      const modal = document.getElementById('previewModal');
+      const previewContainer = document.getElementById('previewContainer');
+      modal.classList.remove('show');
+      previewContainer.innerHTML = '';
+    }
+    
+    // Close modal on outside click
+    document.getElementById('previewModal').addEventListener('click', (e) => {
+      if (e.target.id === 'previewModal') {
+        closePreview();
       }
     });
     
-    // Search and Filter Functionality
+    // ESC key to close preview
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePreview();
+      }
+    });
+    
+    // Search and Filter
     const searchBox = document.getElementById('searchBox');
     const sortBy = document.getElementById('sortBy');
     const filterType = document.getElementById('filterType');
@@ -275,12 +819,8 @@
     if (fileList) {
       const fileItems = Array.from(fileList.getElementsByTagName('li'));
       
-      function getFileExtension(filename) {
-        return filename.split('.').pop().toLowerCase();
-      }
-      
       function getFileType(filename) {
-        const ext = getFileExtension(filename);
+        const ext = filename.split('.').pop().toLowerCase();
         if (['pdf'].includes(ext)) return 'pdf';
         if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext)) return 'image';
         if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';
@@ -293,24 +833,21 @@
         const sortOption = sortBy.value;
         const typeFilter = filterType.value;
         
-        // Filter
         let visibleItems = fileItems.filter(item => {
-          const itemText = item.textContent.toLowerCase();
-          const matchesSearch = itemText.includes(searchTerm);
+          const fileName = item.dataset.name || '';
+          const matchesSearch = fileName.toLowerCase().includes(searchTerm);
           
           if (typeFilter === 'all') return matchesSearch;
           
-          const fileName = item.querySelector('div div')?.textContent.trim() || '';
           const fileType = getFileType(fileName);
           return matchesSearch && fileType === typeFilter;
         });
         
-        // Sort
         visibleItems.sort((a, b) => {
-          const aName = a.querySelector('div div')?.textContent.trim() || '';
-          const bName = b.querySelector('div div')?.textContent.trim() || '';
-          const aDate = a.querySelector('small')?.textContent.replace('📅 ', '') || '';
-          const bDate = b.querySelector('small')?.textContent.replace('📅 ', '') || '';
+          const aName = a.dataset.name || '';
+          const bName = b.dataset.name || '';
+          const aDate = a.dataset.date || '';
+          const bDate = b.dataset.date || '';
           
           switch(sortOption) {
             case 'newest':
@@ -326,16 +863,13 @@
           }
         });
         
-        // Hide all items first
         fileItems.forEach(item => item.style.display = 'none');
         
-        // Show and reorder visible items
         visibleItems.forEach((item, index) => {
           item.style.display = 'flex';
           item.style.order = index;
         });
         
-        // Show "no results" message if needed
         const noResults = document.getElementById('noResults');
         if (visibleItems.length === 0) {
           if (!noResults) {
@@ -355,6 +889,38 @@
       searchBox.addEventListener('input', filterAndSort);
       sortBy.addEventListener('change', filterAndSort);
       filterType.addEventListener('change', filterAndSort);
+    }
+    
+    // Load bandwidth stats
+    async function loadBandwidthStats() {
+      try {
+        const response = await fetch('/api/bandwidth');
+        const data = await response.json();
+        
+        document.getElementById('uploadBandwidth').textContent = data.upload_mb + ' MB';
+        document.getElementById('downloadBandwidth').textContent = data.download_mb + ' MB';
+        document.getElementById('totalBandwidth').textContent = data.total_mb + ' MB';
+      } catch (err) {
+        console.error('Failed to load bandwidth stats:', err);
+      }
+    }
+    
+    loadBandwidthStats();
+    
+    // Register Service Worker for offline mode
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/static/service-worker.js')
+        .then(registration => {
+          console.log('✓ Service Worker registered - Offline mode available');
+        })
+        .catch(error => {
+          console.error('Service Worker registration failed:', error);
+        });
+    }
+    
+    // Check if encryption is enabled
+    if (typeof isEncryptionEnabled !== 'undefined' && isEncryptionEnabled()) {
+      console.log('🔒 End-to-end encryption is active');
     }
   </script>
 </body>

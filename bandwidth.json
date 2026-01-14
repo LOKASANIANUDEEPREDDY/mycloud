@@ -1,0 +1,22 @@
+{
+  "user1": {
+    "upload": 325281,
+    "download": 0,
+    "total": 325281
+  },
+  "user2": {
+    "upload": 2953988,
+    "download": 1099264,
+    "total": 4053252
+  },
+  "anudeep": {
+    "upload": 0,
+    "download": 1099264,
+    "total": 1099264
+  },
+  "user4": {
+    "upload": 110,
+    "download": 0,
+    "total": 110
+  }
+}

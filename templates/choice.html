@@ -200,19 +200,6 @@
     <h2>☁️ My Cloud</h2>
     <p class="subtitle">What would you like to do?</p>
     
-    <!-- Google Drive Status -->
-    {% if google_available %}
-    <div class="status-banner {% if google_connected %}connected{% endif %}">
-      {% if google_connected %}
-      <p class="status-text">✓ Google Drive Connected</p>
-      <a href="/google/disconnect">Disconnect</a>
-      {% else %}
-      <p class="status-text">📁 Connect your Google Drive</p>
-      <a href="/google/authorize">Connect Google Drive</a>
-      {% endif %}
-    </div>
-    {% endif %}
-    
     <div class="choice-buttons">
       <a href="/upload-page" class="choice-btn">
         <span class="icon">📤</span>
@@ -240,18 +227,6 @@
         <div class="btn-label">
           Dashboard
           <div class="btn-description">View storage stats</div>
-        </div>
-      </a>
-      
-      <a href="https://drive.google.com" target="_blank" class="choice-btn drive-btn">
-        <span class="icon">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="white">
-            <path d="M7.71 3.5L1.15 15h4.58l6.56-11.5H7.71zM9.73 15l-3.27 5.5h13.08L22.81 15H9.73zM14.27 3.5L7.71 15h13.08l6.56-11.5h-13.08z"/>
-          </svg>
-        </span>
-        <div class="btn-label">
-          Google Drive
-          <div class="btn-description">Open Drive in new tab</div>
         </div>
       </a>
       

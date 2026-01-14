@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error {{ code }} - My Cloud</title>
+  <link rel="stylesheet" href="/static/apple-style.css">
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .error-container {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(40px) saturate(180%);
+      -webkit-backdrop-filter: blur(40px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 24px;
+      padding: 60px 50px;
+      max-width: 600px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .error-icon {
+      font-size: 72px;
+      margin-bottom: 24px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .error-code {
+      font-size: 96px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.9);
+      margin: 0;
+      line-height: 1;
+    }
+    .error-title {
+      font-size: 32px;
+      font-weight: 600;
+      margin: 16px 0;
+      color: #f5f5f7;
+    }
+    .error-message {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.7);
+      margin: 24px 0 40px;
+      line-height: 1.6;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: inline-block;
+    }
+    .btn-primary {
+      background: rgba(0, 113, 227, 0.2);
+      color: #0071e3;
+      border: 1px solid rgba(0, 113, 227, 0.3);
+    }
+    .btn-primary:hover {
+      background: rgba(0, 113, 227, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0, 113, 227, 0.3);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f5f5f7;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+    .error-details {
+      margin-top: 40px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="error-container">
+    <div class="error-icon">
+      {% if code == 404 %}
+        🔍
+      {% elif code == 403 %}
+        🔒
+      {% elif code == 413 %}
+        📦
+      {% else %}
+        ⚠️
+      {% endif %}
+    </div>
+    
+    <h1 class="error-code">{{ code }}</h1>
+    <h2 class="error-title">{{ error }}</h2>
+    <p class="error-message">{{ message }}</p>
+    
+    <div class="action-buttons">
+      <a href="javascript:history.back()" class="btn btn-secondary">← Go Back</a>
+      {% if 'user' in session %}
+        <a href="/choice" class="btn btn-primary">🏠 Home</a>
+      {% else %}
+        <a href="/" class="btn btn-primary">🔐 Login</a>
+      {% endif %}
+    </div>
+    
+    <div class="error-details">
+      {% if code == 404 %}
+        <p>The page you're looking for doesn't exist or has been moved.</p>
+      {% elif code == 403 %}
+        <p>You need proper permissions to access this resource.</p>
+      {% elif code == 413 %}
+        <p>Please upload files smaller than 500MB.</p>
+      {% elif code == 500 %}
+        <p>We've logged this error and will investigate it.</p>
+      {% endif %}
+    </div>
+  </div>
+  
+  <script src="/static/dark-mode.js"></script>
+</body>
+</html>
