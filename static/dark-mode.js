@@ -11,10 +11,14 @@ function initDarkMode() {
   toggle.id = 'darkModeToggle';
   toggle.innerHTML = darkMode ? '☀️' : '🌙';
   toggle.title = darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+  // Check if there's a requests icon and adjust position accordingly
+  const hasRequestsIcon = document.querySelector('.requests-icon');
+  const rightPosition = hasRequestsIcon ? '90px' : '20px';
+  
   toggle.style.cssText = `
     position: fixed;
     top: 20px;
-    right: 20px;
+    right: ${rightPosition};
     width: 50px;
     height: 50px;
     border-radius: 50%;

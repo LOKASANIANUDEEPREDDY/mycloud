@@ -4,6 +4,11 @@
     "role": "admin",
     "storage_limit_mb": -1
   },
+  "nistha": {
+    "password": "1101",
+    "role": "admin",
+    "storage_limit_mb": -1
+  },
   "user1": {
     "password": "user1pass",
     "role": "user",
@@ -23,5 +28,10 @@
     "password": "user4pass",
     "role": "private",
     "storage_limit_mb": 512
+  },
+  "kaushik": {
+    "password": "1234",
+    "role": "user",
+    "storage_limit_mb": 2000
   }
 }

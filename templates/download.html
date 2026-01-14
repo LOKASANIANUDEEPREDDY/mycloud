@@ -137,7 +137,18 @@
     <div class="files-grid" id="fileList">
       {% for file in files %}
       <div class="file-card" data-filename="{{ file.name|lower }}">
-        <div class="file-icon">📄</div>
+        {% set ext = file.name.lower().split('.')[-1] %}
+        <div class="file-icon">
+          {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'] %}
+          🖼️
+          {% elif ext in ['mp4', 'webm', 'mov', 'avi', 'mkv'] %}
+          🎥
+          {% elif ext == 'pdf' %}
+          📄
+          {% else %}
+          📎
+          {% endif %}
+        </div>
         <div class="file-name">
           {{ file.name }}
           {% if file.path in locks %}
@@ -152,6 +163,9 @@
           {% if file.get('source') == 'drive' %}
           <a href="{{ file.get('webViewLink', '#') }}" target="_blank" style="background: rgba(66, 133, 244, 0.2); color: #4285F4;">View</a>
           {% elif role == 'admin' %}
+            {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'mp4', 'webm', 'mov', 'avi', 'mkv', 'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac'] %}
+            <a href="/preview/{{ file.path }}" style="background: rgba(147, 51, 234, 0.2); color: #9333EA;">👁️ Preview</a>
+            {% endif %}
           <a href="/download/{{ file.path }}" style="background: rgba(0, 113, 227, 0.2); color: #0071e3;">Download</a>
           <button onclick="showShareModal('{{ file.path }}', '{{ file.name }}')" style="background: rgba(52, 168, 83, 0.2); color: #34A853; cursor: pointer;">Share</button>
           <form method="POST" action="/delete/{{ file.path }}" style="display:inline; flex: 1;" onsubmit="return confirm('Delete this file?');">
@@ -162,6 +176,9 @@
               {% if file.path in locks %}
               <a href="/lock/{{ file.path }}" style="background: rgba(255, 204, 0, 0.2); color: #FFCC00;">🔒 Unlock</a>
               {% else %}
+                {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'mp4', 'webm', 'mov', 'avi', 'mkv', 'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac'] %}
+                <a href="/preview/{{ file.path }}" style="background: rgba(147, 51, 234, 0.2); color: #9333EA;">👁️ Preview</a>
+                {% endif %}
               <a href="/download/{{ file.path }}" style="background: rgba(0, 113, 227, 0.2); color: #0071e3;">Download</a>
               {% endif %}
             {% else %}

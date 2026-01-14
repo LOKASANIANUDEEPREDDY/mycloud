@@ -1,8 +1,8 @@
 {
   "user1": {
-    "upload": 325281,
+    "upload": 1296796,
     "download": 0,
-    "total": 325281
+    "total": 1296796
   },
   "user2": {
     "upload": 2953988,
@@ -10,13 +10,18 @@
     "total": 4053252
   },
   "anudeep": {
-    "upload": 0,
-    "download": 1099264,
-    "total": 1099264
+    "upload": 90128348,
+    "download": 42724858,
+    "total": 132853206
   },
   "user4": {
     "upload": 110,
     "download": 0,
     "total": 110
+  },
+  "nistha": {
+    "upload": 971497,
+    "download": 2074690,
+    "total": 3046187
   }
 }

@@ -1,107 +1,376 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Preview - {{ filename }}</title>
+  <link rel="stylesheet" href="/static/apple-style.css">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #1a1a1a;
+      background: var(--background-darker);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      color: white;
+      margin: 0;
+      padding: 0;
     }
-    .header {
+    
+    .preview-header {
       background: rgba(0, 0, 0, 0.8);
-      padding: 1rem 2rem;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: var(--spacing-lg) var(--spacing-xl);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    .filename {
-      font-size: 18px;
-      font-weight: 600;
-    }
-    .actions {
+    
+    .preview-info {
       display: flex;
-      gap: 1rem;
+      align-items: center;
+      gap: var(--spacing-md);
     }
-    .btn {
-      padding: 10px 20px;
+    
+    .preview-icon {
+      font-size: 2rem;
+      filter: drop-shadow(0 4px 12px rgba(147, 51, 234, 0.4));
+    }
+    
+    .preview-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      max-width: 500px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .preview-actions {
+      display: flex;
+      gap: var(--spacing-sm);
+      flex-wrap: wrap;
+    }
+    
+    .action-btn {
+      padding: 12px 24px;
       border: none;
-      border-radius: 8px;
-      font-size: 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.9375rem;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
-      transition: all 0.3s;
+      transition: var(--transition-base);
       display: inline-flex;
       align-items: center;
       gap: 8px;
     }
-    .download-btn {
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    
+    .btn-download {
+      background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-purple) 100%);
       color: white;
+      box-shadow: var(--shadow-sm);
     }
-    .download-btn:hover {
+    
+    .btn-download:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 8px 20px rgba(0, 102, 255, 0.4);
     }
-    .back-btn {
-      background: rgba(255, 255, 255, 0.1);
-      color: white;
+    
+    .btn-back {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .back-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
+    
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
     }
+    
     .preview-container {
       flex: 1;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 2rem;
+      padding: var(--spacing-2xl);
+      position: relative;
     }
+    
+    .media-wrapper {
+      max-width: 100%;
+      max-height: calc(100vh - 150px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      animation: fadeInScale 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
     img {
       max-width: 100%;
-      max-height: calc(100vh - 100px);
-      border-radius: 8px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      max-height: calc(100vh - 150px);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      object-fit: contain;
     }
+    
     video {
       max-width: 100%;
-      max-height: calc(100vh - 100px);
-      border-radius: 8px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      max-height: calc(100vh - 150px);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      outline: none;
+    }
+    
+    video::-webkit-media-controls-panel {
+      background: rgba(0, 0, 0, 0.8);
+    }
+    
+    .audio-player-wrapper {
+      max-width: 600px;
+      width: 100%;
+      padding: var(--spacing-xl);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+    
+    .audio-info {
+      text-align: center;
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .audio-icon {
+      font-size: 4rem;
+      margin-bottom: var(--spacing-md);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+    
+    .audio-info h2 {
+      color: white;
+      font-size: 1.25rem;
+      word-break: break-word;
+    }
+    
+    .zoom-controls {
+      position: fixed;
+      bottom: var(--spacing-xl);
+      right: var(--spacing-xl);
+      display: flex;
+      gap: var(--spacing-sm);
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(20px);
+      padding: var(--spacing-sm);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .zoom-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 1.25rem;
+      transition: var(--transition-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .zoom-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+    
+    .loading {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 1.125rem;
+    }
+    
+    .spinner {
+      margin: 0 auto var(--spacing-md);
+    }
+    
+    @media (max-width: 768px) {
+      .preview-header {
+        flex-direction: column;
+        gap: var(--spacing-md);
+        padding: var(--spacing-md);
+      }
+      
+      .preview-title {
+        max-width: 100%;
+        font-size: 0.9375rem;
+      }
+      
+      .preview-actions {
+        width: 100%;
+      }
+      
+      .action-btn {
+        flex: 1;
+        justify-content: center;
+      }
+      
+      .zoom-controls {
+        bottom: var(--spacing-md);
+        right: var(--spacing-md);
+      }
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="filename">👁️ {{ filename }}</div>
-    <div class="actions">
-      <a href="/download/{{ filepath }}" class="btn download-btn">📥 Download</a>
-      <a href="/download-page" class="btn back-btn">← Back</a>
+  <div class="preview-header">
+    <div class="preview-info">
+      <div class="preview-icon">👁️</div>
+      <div class="preview-title" title="{{ filename }}">{{ filename }}</div>
+    </div>
+    <div class="preview-actions">
+      <a href="/download/{{ filepath }}" class="action-btn btn-download">
+        📥 Download
+      </a>
+      <a href="/download-page" class="action-btn btn-back">
+        ← Back
+      </a>
     </div>
   </div>
   
   <div class="preview-container">
-    {% set ext = filename.lower().split('.')[-1] %}
-    {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'] %}
-      <img src="/serve/{{ filepath }}" alt="{{ filename }}">
-    {% elif ext in ['mp4', 'webm', 'mov', 'avi', 'mkv'] %}
-      <video controls autoplay>
-        <source src="/serve/{{ filepath }}" type="video/{{ ext }}">
-        Your browser does not support the video tag.
-      </video>
-    {% endif %}
+    <div class="media-wrapper" id="mediaWrapper">
+      {% set ext = filename.lower().split('.')[-1] %}
+      {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'] %}
+        <img src="/serve/{{ filepath }}" alt="{{ filename }}" id="previewImage" onload="imageLoaded()">
+      {% elif ext in ['mp4', 'webm', 'mov', 'avi', 'mkv'] %}
+        <video controls autoplay id="previewVideo" onloadeddata="videoLoaded()">
+          <source src="/serve/{{ filepath }}" type="video/{{ ext }}">
+          Your browser does not support the video tag.
+        </video>
+      {% elif ext in ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac'] %}
+        <div class="audio-player-wrapper">
+          <div class="audio-info">
+            <div class="audio-icon">🎵</div>
+            <h2>{{ filename }}</h2>
+          </div>
+          <audio controls autoplay id="previewAudio" style="width: 100%; margin-top: 20px;" onloadeddata="audioLoaded()">
+            <source src="/serve/{{ filepath }}" type="audio/{{ ext }}">
+            Your browser does not support the audio tag.
+          </audio>
+        </div>
+      {% else %}
+        <div class="loading">
+          <div class="spinner"></div>
+          <p>Cannot preview this file type</p>
+        </div>
+      {% endif %}
+    </div>
   </div>
+  
+  <!-- Zoom controls for images only -->
+  {% set ext = filename.lower().split('.')[-1] %}
+  {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'] %}
+  <div class="zoom-controls" id="zoomControls">
+    <button class="zoom-btn" onclick="zoomIn()" title="Zoom In">+</button>
+    <button class="zoom-btn" onclick="resetZoom()" title="Reset">⟲</button>
+    <button class="zoom-btn" onclick="zoomOut()" title="Zoom Out">−</button>
+  </div>
+  {% endif %}
+  
+  <script src="/static/dark-mode.js"></script>
+  <script>
+    let currentZoom = 1;
+    const zoomStep = 0.2;
+    const minZoom = 0.5;
+    const maxZoom = 3;
+    
+    function imageLoaded() {
+      console.log('Image loaded successfully');
+    }
+    
+    function videoLoaded() {
+      console.log('Video loaded successfully');
+    }
+    
+    function audioLoaded() {
+      console.log('Audio loaded successfully');
+    }
+    
+    function zoomIn() {
+      const img = document.getElementById('previewImage');
+      if (img && currentZoom < maxZoom) {
+        currentZoom += zoomStep;
+        img.style.transform = `scale(${currentZoom})`;
+        img.style.transition = 'transform 0.3s ease';
+      }
+    }
+    
+    function zoomOut() {
+      const img = document.getElementById('previewImage');
+      if (img && currentZoom > minZoom) {
+        currentZoom -= zoomStep;
+        img.style.transform = `scale(${currentZoom})`;
+        img.style.transition = 'transform 0.3s ease';
+      }
+    }
+    
+    function resetZoom() {
+      const img = document.getElementById('previewImage');
+      if (img) {
+        currentZoom = 1;
+        img.style.transform = 'scale(1)';
+        img.style.transition = 'transform 0.3s ease';
+      }
+    }
+    
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        window.location.href = '/download-page';
+      } else if (e.key === '+' || e.key === '=') {
+        zoomIn();
+      } else if (e.key === '-' || e.key === '_') {
+        zoomOut();
+      } else if (e.key === '0') {
+        resetZoom();
+      }
+    });
+    
+    // Mouse wheel zoom for images
+    const img = document.getElementById('previewImage');
+    if (img) {
+      img.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.deltaY < 0) {
+          zoomIn();
+        } else {
+          zoomOut();
+        }
+      }, { passive: false });
+    }
+  </script>
 </body>
 </html>

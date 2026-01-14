@@ -13,6 +13,10 @@ import hashlib
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Optional Google Drive imports
 try:
@@ -332,9 +336,9 @@ def get_total_storage_usage():
     return total_bytes / (1024 * 1024)  # Convert to MB
 
 def is_media_file(filename):
-    """Check if file is an image or video"""
+    """Check if file is an image, video, or audio"""
     ext = filename.lower().split('.')[-1]
-    return ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'mp4', 'webm', 'mov', 'avi']
+    return ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'mp4', 'webm', 'mov', 'avi', 'mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac']
 
 def get_file_type(filename):
     """Get file type category"""
@@ -343,6 +347,8 @@ def get_file_type(filename):
         return 'image'
     elif ext in ['mp4', 'webm', 'mov', 'avi', 'mkv', 'flv']:
         return 'video'
+    elif ext in ['mp3', 'wav', 'ogg', 'flac', 'm4a', 'aac', 'wma', 'opus']:
+        return 'audio'
     elif ext in ['pdf']:
         return 'pdf'
     elif ext in ['doc', 'docx', 'txt', 'rtf', 'odt']:
@@ -678,7 +684,8 @@ def choice():
     pending_count = len([r for r in requests_list if r['status'] == 'pending'])
     google_connected = session.get('google_connected', False)
     return render_template("choice.html", role=session.get("role"), pending_count=pending_count, 
-                         google_connected=google_connected, google_available=GOOGLE_DRIVE_AVAILABLE)
+                         google_connected=google_connected, google_available=GOOGLE_DRIVE_AVAILABLE,
+                         username=session.get('user'))
 
 @app.route("/upload-page")
 def upload_page():
@@ -695,11 +702,15 @@ def download_page():
     
     locks = load_file_locks()
     
-    # Get local files
+    # Get local files based on user role
     if session.get("role") == "private":
         local_files = get_all_files(owner_filter=session['user'])
     elif session.get("role") == "admin":
-        local_files = get_all_files()
+        # Special case: nistha can only see their own uploads
+        if session['user'] == 'nistha':
+            local_files = get_all_files(owner_filter='nistha')
+        else:
+            local_files = get_all_files()
     else:
         local_files = get_all_files()
     
@@ -880,6 +891,12 @@ def download(filepath):
         if not filepath:
             abort(400)
         
+        # Special case: nistha can only download their own files
+        if session.get('role') == 'admin' and session['user'] == 'nistha':
+            ownership = load_file_ownership()
+            if ownership.get(filepath) != 'nistha':
+                return render_template('error.html', error='Access Denied', code=403, message='You can only download your own uploads.'), 403
+        
         # Check if file has lock
         locks = load_file_locks()
         if filepath in locks:
@@ -965,6 +982,12 @@ def delete(filepath):
     if session.get("role") != "admin":
         return "Access denied. Only admin can delete files.", 403
     
+    # Special case: nistha can only delete their own files
+    if session['user'] == 'nistha':
+        ownership = load_file_ownership()
+        if ownership.get(filepath) != 'nistha':
+            return render_template('error.html', error='Access Denied', code=403, message='You can only delete your own uploads.'), 403
+    
     # Split filepath into date and filename
     parts = filepath.split('/')
     if len(parts) == 2:
@@ -1026,6 +1049,12 @@ def preview(filepath):
     if "user" not in session:
         return redirect("/")
     
+    # Special case: nistha can only preview their own files
+    if session.get('role') == 'admin' and session['user'] == 'nistha':
+        ownership = load_file_ownership()
+        if ownership.get(filepath) != 'nistha':
+            return render_template('error.html', error='Access Denied', code=403, message='You can only preview your own uploads.'), 403
+    
     # Check if file has lock and if it's verified
     locks = load_file_locks()
     if filepath in locks:
@@ -1053,6 +1082,14 @@ def serve_file(filepath):
     if "user" not in session:
         return "Unauthorized", 401
     
+    # Special case: nistha can only serve their own files, EXCEPT for audio files
+    if session.get('role') == 'admin' and session['user'] == 'nistha':
+        ownership = load_file_ownership()
+        # Allow nistha to stream all audio files
+        filename = filepath.split('/')[-1] if '/' in filepath else filepath
+        if get_file_type(filename) != 'audio' and ownership.get(filepath) != 'nistha':
+            return "Access Denied", 403
+    
     # Check if file has lock and if it's verified
     locks = load_file_locks()
     if filepath in locks:
@@ -1075,7 +1112,13 @@ def request_download():
     if "user" not in session:
         return redirect("/")
     
-    filename = request.form.get("filename")
+    # Accept both 'filepath' and 'filename' for backwards compatibility
+    filename = request.form.get("filepath") or request.form.get("filename")
+    
+    if not filename:
+        error_logger.error(f"Download request failed: no filepath/filename provided by {session.get('user')}")
+        return jsonify({"success": False, "message": "No file specified"}), 400
+    
     requests_list = load_requests()
     
     # Check if request already exists for this user and file
@@ -1126,7 +1169,8 @@ def request_download():
         error_logger.error(f"Failed to send WhatsApp notification: {e}")
         pass
     
-    return jsonify({"success": True, "message": "Download request sent to admin"})
+    # Redirect back to download page
+    return redirect("/download-page")
 
 @app.route("/requests")
 def view_requests():
@@ -1293,13 +1337,16 @@ def unshare_file():
     else:
         return jsonify({'success': False, 'message': 'File not shared with this user'})
 
-@app.route("/favorites")
-def favorites_page():
+@app.route("/music")
+def music_page():
     if "user" not in session:
         return redirect("/")
     
-    # Placeholder for future favorites functionality
-    return render_template("favorites.html", files=[], username=session['user'])
+    # Get all audio files - nistha can listen to all music, not just their own
+    all_files = get_all_files()
+    music_files = [f for f in all_files if get_file_type(f['name']) == 'audio']
+    
+    return render_template("music.html", files=music_files, role=session.get("role"), username=session['user'])
 
 @app.route("/trash")
 def trash_page():

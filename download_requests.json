@@ -38,7 +38,14 @@
     "id": 6,
     "user": "user2",
     "filename": null,
-    "status": "pending",
+    "status": "approved",
     "timestamp": "2026-01-14 16:30:41"
+  },
+  {
+    "id": 7,
+    "user": "user1",
+    "filename": null,
+    "status": "approved",
+    "timestamp": "2026-01-14 20:01:05"
   }
 ]

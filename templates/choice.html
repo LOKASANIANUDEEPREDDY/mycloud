@@ -198,7 +198,11 @@
     {% endif %}
     
     <h2>☁️ My Cloud</h2>
+    {% if username == 'nistha' %}
+    <p class="subtitle">Welcome nisuuuu! 💖</p>
+    {% else %}
     <p class="subtitle">What would you like to do?</p>
+    {% endif %}
     
     <div class="choice-buttons">
       <a href="/upload-page" class="choice-btn">
@@ -246,11 +250,12 @@
         </div>
       </a>
       
-      <a href="/favorites" class="choice-btn">
-        <span class="icon">⭐</span>
+
+      <a href="/music" class="choice-btn" style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.2), rgba(168, 85, 247, 0.2)); border-color: rgba(236, 72, 153, 0.3);">
+        <span class="icon">🎵</span>
         <div class="btn-label">
-          Favorites
-          <div class="btn-description">Your starred items</div>
+          Music
+          <div class="btn-description">Play your music collection</div>
         </div>
       </a>
       
