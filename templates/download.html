@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Files - My Cloud</title>
+  <link rel="stylesheet" href="/static/apple-style.css">
+  <style>
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 60px 40px;
+      animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    h2 {
+      margin-bottom: 40px;
+      font-size: 48px;
+      font-weight: 700;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 15px;
+      transition: color 0.3s;
+    }
+    .back-link:hover {
+      color: #f5f5f7;
+    }
+    .search-bar {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin-bottom: 32px;
+      color: #f5f5f7;
+      width: 100%;
+    }
+    .search-bar::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .file-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+    .file-card:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .file-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .file-name {
+      font-weight: 600;
+      margin-bottom: 8px;
+      word-break: break-word;
+      font-size: 14px;
+    }
+    .file-meta {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 12px;
+    }
+    .file-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .file-actions button, .file-actions a {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 70px;
+      text-align: center;
+      text-decoration: none;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(0, 113, 227, 0.3);
+      color: #0071e3;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    .badge.drive {
+      background: rgba(66, 133, 244, 0.3);
+      color: #4285F4;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/choice" class="back-link">← Back to Home</a>
+    <h2>📥 {% if role == 'admin' %}Download Files{% else %}Request Files{% endif %}</h2>
+    
+    <input type="text" id="searchBox" placeholder="🔍 Search files..." class="search-bar" onkeyup="filterFiles()">
+    
+    {% if files %}
+    <div class="files-grid" id="fileList">
+      {% for file in files %}
+      <div class="file-card" data-filename="{{ file.name|lower }}">
+        <div class="file-icon">📄</div>
+        <div class="file-name">
+          {{ file.name }}
+          {% if file.path in locks %}
+          <span style="color: #FFD700;">🔒</span>
+          {% endif %}
+          {% if file.get('source') == 'drive' %}
+          <span class="badge drive">Drive</span>
+          {% endif %}
+        </div>
+        <div class="file-meta">{{ file.date }}</div>
+        <div class="file-actions">
+          {% if file.get('source') == 'drive' %}
+          <a href="{{ file.get('webViewLink', '#') }}" target="_blank" style="background: rgba(66, 133, 244, 0.2); color: #4285F4;">View</a>
+          {% elif role == 'admin' %}
+          <a href="/download/{{ file.path }}" style="background: rgba(0, 113, 227, 0.2); color: #0071e3;">Download</a>
+          <button onclick="showShareModal('{{ file.path }}', '{{ file.name }}')" style="background: rgba(52, 168, 83, 0.2); color: #34A853; cursor: pointer;">Share</button>
+          <form method="POST" action="/delete/{{ file.path }}" style="display:inline; flex: 1;" onsubmit="return confirm('Delete this file?');">
+            <button type="submit" style="background: rgba(255,69,58,0.2); color: #FF453A; width: 100%;">Delete</button>
+          </form>
+          {% else %}
+            {% if file.path in approved_files %}
+              {% if file.path in locks %}
+              <a href="/lock/{{ file.path }}" style="background: rgba(255, 204, 0, 0.2); color: #FFCC00;">🔒 Unlock</a>
+              {% else %}
+              <a href="/download/{{ file.path }}" style="background: rgba(0, 113, 227, 0.2); color: #0071e3;">Download</a>
+              {% endif %}
+            {% else %}
+            <form method="POST" action="/request-download" style="display:inline; flex: 1;">
+              <input type="hidden" name="filepath" value="{{ file.path }}">
+              <button type="submit" style="background: rgba(52, 168, 83, 0.2); color: #34A853; width: 100%;">Request</button>
+            </form>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <p>No files available</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Share Modal -->
+  <div id="shareModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: rgba(30, 30, 30, 0.95); backdrop-filter: blur(40px); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 40px; max-width: 500px; width: 90%;">
+      <h3 style="margin-bottom: 24px; font-size: 24px;">📤 Share File</h3>
+      <p style="margin-bottom: 20px; color: rgba(255,255,255,0.7);" id="shareFileName"></p>
+      <select id="shareUserSelect" style="width: 100%; padding: 12px; border-radius: 8px; margin-bottom: 24px; background: rgba(255,255,255,0.1); color: #f5f5f7; border: 1px solid rgba(255,255,255,0.2);">
+        <option value="">Select a user...</option>
+        {% for username, info in users.items() %}
+        {% if info.role != 'admin' %}
+        <option value="{{ username }}">{{ username }} ({{ info.role }})</option>
+        {% endif %}
+        {% endfor %}
+      </select>
+      <div style="display: flex; gap: 12px;">
+        <button onclick="shareFile()" style="flex: 1; padding: 12px; background: rgba(52, 168, 83, 0.3); color: #34A853; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Share</button>
+        <button onclick="closeShareModal()" style="flex: 1; padding: 12px; background: rgba(255,255,255,0.1); color: #f5f5f7; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/dark-mode.js"></script>
+  <script>
+    let currentFilePath = '';
+    
+    function showShareModal(filepath, filename) {
+      currentFilePath = filepath;
+      document.getElementById('shareFileName').textContent = `File: ${filename}`;
+      document.getElementById('shareModal').style.display = 'flex';
+    }
+    
+    function closeShareModal() {
+      document.getElementById('shareModal').style.display = 'none';
+      document.getElementById('shareUserSelect').value = '';
+    }
+    
+    function shareFile() {
+      const shareWith = document.getElementById('shareUserSelect').value;
+      if (!shareWith) {
+        alert('Please select a user');
+        return;
+      }
+      
+      fetch('/share-file', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `filepath=${encodeURIComponent(currentFilePath)}&share_with=${encodeURIComponent(shareWith)}`
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert(data.message);
+          closeShareModal();
+        } else {
+          alert(data.message);
+        }
+      })
+      .catch(error => {
+        alert('Error sharing file');
+      });
+    }
+    
+    function filterFiles() {
+      const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+      const fileCards = document.querySelectorAll('.file-card');
+      
+      fileCards.forEach(card => {
+        const filename = card.getAttribute('data-filename');
+        if (filename.includes(searchTerm)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - My Cloud</title>
+  <link rel="stylesheet" href="/static/apple-style.css">
+  <style>
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+    h2 {
+      margin-bottom: 40px;
+      font-size: 48px;
+      font-weight: 700;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 15px;
+      transition: color 0.3s;
+    }
+    .back-link:hover {
+      color: #f5f5f7;
+    }
+    .settings-section {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .settings-section h3 {
+      font-size: 24px;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+    .setting-item {
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .setting-item:last-child {
+      border-bottom: none;
+    }
+    .setting-label {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .setting-value {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(0, 113, 227, 0.2);
+      color: #0071e3;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .badge.admin {
+      background: rgba(255, 69, 58, 0.2);
+      color: #FF453A;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/choice" class="back-link">← Back to Home</a>
+    <h2>⚙️ Settings</h2>
+    
+    <div class="settings-section">
+      <h3>Account Information</h3>
+      <div class="setting-item">
+        <div class="setting-label">Username</div>
+        <div class="setting-value">{{ username }}</div>
+      </div>
+      <div class="setting-item">
+        <div class="setting-label">Account Type</div>
+        <div class="setting-value">
+          <span class="badge {% if role == 'admin' %}admin{% endif %}">
+            {{ role|upper }}
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <h3>Preferences</h3>
+      <div class="setting-item">
+        <div class="setting-label">Theme</div>
+        <div class="setting-value">Auto (System Default)</div>
+      </div>
+      <div class="setting-item">
+        <div class="setting-label">Language</div>
+        <div class="setting-value">English (US)</div>
+      </div>
+    </div>
+    
+    <div class="settings-section">
+      <h3>Storage</h3>
+      <div class="setting-item">
+        <div class="setting-label">Storage Location</div>
+        <div class="setting-value">Local Server</div>
+      </div>
+    </div>
+  </div>
+  
+  <script src="/static/dark-mode.js"></script>
+</body>
+</html>

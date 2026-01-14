@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Requests - My Cloud</title>
+  <script src="/static/dark-mode.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f5f1ea 0%, #e8dcc8 100%);
+      min-height: 100vh;
+      padding: 0;
+      margin: 0;
+      color: #2d2d2d;
+      animation: fadeIn 0.5s ease-in;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideIn {
+      from { 
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to { 
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .container {
+      max-width: 100%;
+      padding: 3rem 4rem;
+      min-height: 100vh;
+      background: white;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      color: #2d2d2d;
+      font-size: 2.5rem;
+    }
+    .back-btn {
+      padding: 10px 20px;
+      background: white;
+      color: #d97706;
+      border: 2px solid #d97706;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .back-btn:hover {
+      background: #d97706;
+      color: white;
+    }
+    .requests-section {
+      background: #fafaf8;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid #e0d4c0;
+    }
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-size: 16px;
+      font-weight: 600;
+      color: #666;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      color: #d97706;
+      border-bottom-color: #d97706;
+    }
+    .tab:hover {
+      color: #d97706;
+    }
+    .request-list {
+      display: none;
+    }
+    .request-list.active {
+      display: block;
+    }
+    .request-item {
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fafaf8;
+      border-radius: 8px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 2px solid transparent;
+      animation: slideIn 0.5s ease-out;
+      animation-fill-mode: both;
+    }
+    .request-item:nth-child(1) { animation-delay: 0.05s; }
+    .request-item:nth-child(2) { animation-delay: 0.1s; }
+    .request-item:nth-child(3) { animation-delay: 0.15s; }
+    .request-item:nth-child(4) { animation-delay: 0.2s; }
+    .request-item:hover {
+      background: #f5f1ea;
+      border-color: #e0d4c0;
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .request-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .request-info {
+      flex: 1;
+    }
+    .request-user {
+      font-weight: 600;
+      color: #2d2d2d;
+      font-size: 16px;
+    }
+    .request-file {
+      color: #666;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .request-time {
+      color: #999;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .request-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .accept-btn {
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .accept-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.4);
+    }
+    .decline-btn {
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .decline-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+    }
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .status-pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-approved {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .status-declined {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #666;
+    }
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 1rem;
+    }
+    .count-badge {
+      background: #dc2626;
+      color: white;
+      border-radius: 12px;
+      padding: 2px 8px;
+      font-size: 12px;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>🔔 Download Requests</h2>
+      <a href="/choice" class="back-btn">← Back</a>
+    </div>
+    
+    <div class="requests-section">
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('pending')">
+          Pending
+          <span class="count-badge">{{ requests|selectattr('status', 'equalto', 'pending')|list|length }}</span>
+        </button>
+        <button class="tab" onclick="showTab('approved')">
+          Approved
+          <span class="count-badge" style="background: #16a34a;">{{ requests|selectattr('status', 'equalto', 'approved')|list|length }}</span>
+        </button>
+        <button class="tab" onclick="showTab('declined')">
+          Declined
+          <span class="count-badge" style="background: #666;">{{ requests|selectattr('status', 'equalto', 'declined')|list|length }}</span>
+        </button>
+      </div>
+
+      <!-- Pending Requests -->
+      <div id="pending" class="request-list active">
+        {% set pending_requests = requests|selectattr('status', 'equalto', 'pending')|list %}
+        {% if pending_requests %}
+          {% for req in pending_requests %}
+          <div class="request-item">
+            <div class="request-header">
+              <div class="request-info">
+                <div class="request-user">👤 {{ req.user }}</div>
+                <div class="request-file">📄 {{ req.filename }}</div>
+                <div class="request-time">🕐 {{ req.timestamp }}</div>
+              </div>
+              <div class="request-actions">
+                <form method="POST" action="/handle-request/{{ req.id }}/accept" style="display:inline;">
+                  <button type="submit" class="accept-btn">✓ Accept</button>
+                </form>
+                <form method="POST" action="/handle-request/{{ req.id }}/decline" style="display:inline;">
+                  <button type="submit" class="decline-btn">✗ Decline</button>
+                </form>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No pending requests</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Approved Requests -->
+      <div id="approved" class="request-list">
+        {% set approved_requests = requests|selectattr('status', 'equalto', 'approved')|list %}
+        {% if approved_requests %}
+          {% for req in approved_requests %}
+          <div class="request-item">
+            <div class="request-header">
+              <div class="request-info">
+                <div class="request-user">👤 {{ req.user }}</div>
+                <div class="request-file">📄 {{ req.filename }}</div>
+                <div class="request-time">🕐 {{ req.timestamp }}</div>
+              </div>
+              <span class="status-badge status-approved">✓ Approved</span>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No approved requests</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Declined Requests -->
+      <div id="declined" class="request-list">
+        {% set declined_requests = requests|selectattr('status', 'equalto', 'declined')|list %}
+        {% if declined_requests %}
+          {% for req in declined_requests %}
+          <div class="request-item">
+            <div class="request-header">
+              <div class="request-info">
+                <div class="request-user">👤 {{ req.user }}</div>
+                <div class="request-file">📄 {{ req.filename }}</div>
+                <div class="request-time">🕐 {{ req.timestamp }}</div>
+              </div>
+              <span class="status-badge status-declined">✗ Declined</span>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No declined requests</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showTab(tabName) {
+      // Hide all request lists
+      const lists = document.querySelectorAll('.request-list');
+      lists.forEach(list => list.classList.remove('active'));
+      
+      // Remove active class from all tabs
+      const tabs = document.querySelectorAll('.tab');
+      tabs.forEach(tab => tab.classList.remove('active'));
+      
+      // Show selected list
+      document.getElementById(tabName).classList.add('active');
+      
+      // Add active class to clicked tab
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>

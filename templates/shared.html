@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shared Files - My Cloud</title>
+  <link rel="stylesheet" href="/static/apple-style.css">
+  <style>
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+    h2 {
+      margin-bottom: 40px;
+      font-size: 48px;
+      font-weight: 700;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 15px;
+      transition: color 0.3s;
+    }
+    .back-link:hover {
+      color: #f5f5f7;
+    }
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .file-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .file-card:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+    .file-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .file-name {
+      font-weight: 600;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    .file-meta {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 12px;
+    }
+    .download-btn {
+      width: 100%;
+      padding: 10px;
+      background: rgba(0, 113, 227, 0.2);
+      color: #0071e3;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+      transition: all 0.3s;
+    }
+    .download-btn:hover {
+      background: rgba(0, 113, 227, 0.3);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/choice" class="back-link">← Back to Home</a>
+    <h2>👥 Shared With Me</h2>
+    
+    {% if files %}
+    <div class="files-grid">
+      {% for file in files %}
+      <div class="file-card">
+        <div class="file-icon">📄</div>
+        <div class="file-name">{{ file.name }}</div>
+        <div class="file-meta">Date: {{ file.date }}</div>
+        <div class="file-meta">Size: {{ (file.size / 1024)|round(2) }} KB</div>
+        <a href="/download/{{ file.path }}" class="download-btn">Download</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">👥</div>
+      <p>No files shared with you yet</p>
+      <p style="margin-top: 8px; font-size: 14px;">Files shared by admins will appear here</p>
+    </div>
+    {% endif %}
+  </div>
+  
+  <script src="/static/dark-mode.js"></script>
+</body>
+</html>

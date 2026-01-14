@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - My Cloud</title>
+  <link rel="stylesheet" href="/static/apple-style.css">
+  <style>
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 60px 40px;
+    }
+    h2 {
+      margin-bottom: 40px;
+      font-size: 48px;
+      font-weight: 700;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 15px;
+      transition: color 0.3s;
+    }
+    .back-link:hover {
+      color: #f5f5f7;
+    }
+    .section {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 32px;
+    }
+    .section h3 {
+      font-size: 28px;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: rgba(0, 113, 227, 0.15);
+      border: 1px solid rgba(0, 113, 227, 0.3);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: #0071e3;
+      margin-bottom: 8px;
+    }
+    .stat-label {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .users-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    .users-table th {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      font-weight: 600;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    .users-table td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .users-table tr:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .role-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .role-admin {
+      background: rgba(220, 38, 38, 0.2);
+      color: #ef4444;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+    .role-user {
+      background: rgba(0, 113, 227, 0.2);
+      color: #0071e3;
+      border: 1px solid rgba(0, 113, 227, 0.3);
+    }
+    .role-private {
+      background: rgba(168, 85, 247, 0.2);
+      color: #a855f7;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-right: 8px;
+    }
+    .btn-primary {
+      background: rgba(0, 113, 227, 0.2);
+      color: #0071e3;
+      border: 1px solid rgba(0, 113, 227, 0.3);
+    }
+    .btn-primary:hover {
+      background: rgba(0, 113, 227, 0.3);
+    }
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.2);
+      color: #ef4444;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+    .btn-danger:hover {
+      background: rgba(220, 38, 38, 0.3);
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-content {
+      background: rgba(30, 30, 30, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 500px;
+      width: 90%;
+    }
+    .modal-content h3 {
+      margin-bottom: 24px;
+      font-size: 24px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      color: #f5f5f7;
+      font-size: 15px;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #0071e3;
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.2);
+    }
+    .activity-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .activity-item {
+      padding: 12px;
+      border-left: 3px solid #0071e3;
+      background: rgba(255, 255, 255, 0.05);
+      margin-bottom: 8px;
+      border-radius: 4px;
+    }
+    .activity-time {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 4px;
+    }
+    .activity-details {
+      font-size: 14px;
+    }
+    .storage-input {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .storage-input input {
+      width: 100px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/choice" class="back-link">← Back to Home</a>
+    <h2>⚙️ Admin Panel</h2>
+    
+    <!-- Storage Statistics -->
+    <div class="section">
+      <h3>Storage Overview</h3>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">{{ users|length }}</div>
+          <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ "%.2f"|format(total_storage) }} MB</div>
+          <div class="stat-label">Total Storage Used</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">{{ activities|length }}</div>
+          <div class="stat-label">Recent Activities</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Management -->
+    <div class="section">
+      <h3>User Management</h3>
+      <button class="btn btn-primary" onclick="openCreateUserModal()">➕ Create New User</button>
+      
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Storage Used</th>
+            <th>Storage Limit</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for username, info in users.items() %}
+          <tr>
+            <td><strong>{{ username }}</strong></td>
+            <td>
+              {% if info.role == 'admin' %}
+                <span class="role-badge role-admin">Admin</span>
+              {% elif info.role == 'private' %}
+                <span class="role-badge role-private">Private</span>
+              {% else %}
+                <span class="role-badge role-user">User</span>
+              {% endif %}
+            </td>
+            <td>{{ "%.2f"|format(user_storage.get(username, 0)) }} MB</td>
+            <td>
+              <div class="storage-input">
+                <input type="number" id="limit-{{ username }}" value="{{ info.storage_limit_mb }}" min="-1" step="100">
+                <button class="btn btn-primary" onclick="updateStorageLimit('{{ username }}')">Update</button>
+              </div>
+            </td>
+            <td>
+              {% if username != 'anudeep' %}
+              <button class="btn btn-danger" onclick="deleteUser('{{ username }}')">Delete</button>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="section">
+      <h3>Recent Activity</h3>
+      <div class="activity-list">
+        {% for activity in activities %}
+        <div class="activity-item">
+          <div class="activity-time">{{ activity.timestamp }}</div>
+          <div class="activity-details">
+            <strong>{{ activity.username }}</strong> - {{ activity.type }}: {{ activity.details }}
+          </div>
+        </div>
+        {% endfor %}
+        
+        {% if not activities %}
+        <p style="text-align: center; color: rgba(255,255,255,0.6); padding: 40px;">No recent activity</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Create User Modal -->
+  <div id="createUserModal" class="modal">
+    <div class="modal-content">
+      <h3>Create New User</h3>
+      <form id="createUserForm">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" name="username" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" required>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select name="role">
+            <option value="user">User</option>
+            <option value="private">Private</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Storage Limit (MB) - Use -1 for unlimited</label>
+          <input type="number" name="storage_limit" value="1024" min="-1">
+        </div>
+        <button type="submit" class="btn btn-primary">Create User</button>
+        <button type="button" class="btn" onclick="closeCreateUserModal()" style="background: rgba(255,255,255,0.1);">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/dark-mode.js"></script>
+  <script>
+    function openCreateUserModal() {
+      document.getElementById('createUserModal').classList.add('active');
+    }
+    
+    function closeCreateUserModal() {
+      document.getElementById('createUserModal').classList.remove('active');
+      document.getElementById('createUserForm').reset();
+    }
+    
+    document.getElementById('createUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      
+      const response = await fetch('/admin/create-user', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const result = await response.json();
+      alert(result.message);
+      
+      if (result.success) {
+        location.reload();
+      }
+    });
+    
+    async function deleteUser(username) {
+      if (!confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
+        return;
+      }
+      
+      const formData = new FormData();
+      formData.append('username', username);
+      
+      const response = await fetch('/admin/delete-user', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const result = await response.json();
+      alert(result.message);
+      
+      if (result.success) {
+        location.reload();
+      }
+    }
+    
+    async function updateStorageLimit(username) {
+      const limit = document.getElementById(`limit-${username}`).value;
+      
+      const formData = new FormData();
+      formData.append('username', username);
+      formData.append('storage_limit', limit);
+      
+      const response = await fetch('/admin/update-storage-limit', {
+        method: 'POST',
+        body: formData
+      });
+      
+      const result = await response.json();
+      alert(result.message);
+      
+      if (result.success) {
+        location.reload();
+      }
+    }
+  </script>
+</body>
+</html>

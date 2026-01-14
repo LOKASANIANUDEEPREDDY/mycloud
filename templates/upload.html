@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Files - My Cloud</title>
+  <link rel="stylesheet" href="/static/apple-style.css">
+  <style>
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 60px 40px;
+      animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    h2 {
+      margin-bottom: 40px;
+      font-size: 48px;
+      font-weight: 700;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 15px;
+      transition: color 0.3s;
+    }
+    .back-link:hover {
+      color: #f5f5f7;
+    }
+    .upload-box {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 2px dashed rgba(255, 255, 255, 0.3);
+      border-radius: 16px;
+      padding: 60px 40px;
+      text-align: center;
+      margin-bottom: 32px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .upload-box:hover {
+      border-color: rgba(0, 113, 227, 0.5);
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .upload-icon {
+      font-size: 64px;
+      margin-bottom: 24px;
+    }
+    .upload-text {
+      font-size: 21px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    .upload-subtext {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 15px;
+      margin-bottom: 32px;
+    }
+    input[type="file"] {
+      margin-bottom: 24px;
+    }
+    .password-section {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .password-section label {
+      display: block;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .upload-btn {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/choice" class="back-link">← Back to Home</a>
+    <h2>📤 Upload Files</h2>
+    
+    <form method="POST" action="/upload" enctype="multipart/form-data" id="uploadForm">
+      <div class="upload-box">
+        <div class="upload-icon">📁</div>
+        <div class="upload-text">Drop files here or click to browse</div>
+        <div class="upload-subtext">Select one or multiple files to upload</div>
+        <input type="file" id="fileInput" name="file" multiple required onchange="showFileName()">
+        <div id="fileName" style="margin-top: 16px; color: rgba(255,255,255,0.8); font-size: 14px;"></div>
+      </div>
+      
+      {% if role == 'private' %}
+      <div class="password-section">
+        <label>🔒 Password Protection (Optional)</label>
+        <input type="password" name="file_password" placeholder="Enter password to protect files">
+      </div>
+      {% endif %}
+      
+      <button type="submit" class="upload-btn" id="uploadBtn" disabled>Upload Files</button>
+      
+      <div id="uploadProgress" style="display: none; margin-top: 24px;">
+        <div style="background: rgba(255,255,255,0.1); border-radius: 12px; height: 32px; overflow: hidden;">
+          <div id="progressBar" style="background: linear-gradient(135deg, #0071e3, #00c4cc); height: 100%; width: 0%; transition: width 0.3s; display: flex; align-items: center; justify-content: center; color: white; font-size: 14px; font-weight: 600;"></div>
+        </div>
+        <p id="progressText" style="text-align: center; margin-top: 12px; color: rgba(255,255,255,0.6); font-size: 14px;"></p>
+      </div>
+    </form>
+  </div>
+
+  <script src="/static/dark-mode.js"></script>
+  <script>
+    function showFileName() {
+      const fileInput = document.getElementById('fileInput');
+      const fileName = document.getElementById('fileName');
+      const uploadBtn = document.getElementById('uploadBtn');
+      
+      if (fileInput.files.length > 0) {
+        if (fileInput.files.length === 1) {
+          fileName.textContent = '📄 ' + fileInput.files[0].name;
+        } else {
+          fileName.textContent = `📄 ${fileInput.files.length} files selected`;
+        }
+        uploadBtn.disabled = false;
+      } else {
+        fileName.textContent = '';
+        uploadBtn.disabled = true;
+      }
+    }
+    
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+      const progressDiv = document.getElementById('uploadProgress');
+      const progressBar = document.getElementById('progressBar');
+      const progressText = document.getElementById('progressText');
+      const uploadBtn = document.getElementById('uploadBtn');
+      const fileInput = document.getElementById('fileInput');
+      
+      progressDiv.style.display = 'block';
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = 'Uploading...';
+      
+      let progress = 0;
+      const fileCount = fileInput.files.length;
+      const interval = setInterval(() => {
+        progress += 5;
+        if (progress <= 90) {
+          progressBar.style.width = progress + '%';
+          progressBar.textContent = progress + '%';
+          progressText.textContent = `Uploading ${fileCount} file(s)...`;
+        } else {
+          clearInterval(interval);
+        }
+      }, 100);
+    });
+  </script>
+</body>
+</html>

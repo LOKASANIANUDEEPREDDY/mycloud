@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - My Cloud</title>
+  <script src="/static/dark-mode.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f5f1ea 0%, #e8dcc8 100%);
+      min-height: 100vh;
+      padding: 2rem;
+      color: #2d2d2d;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h2 {
+      color: #2d2d2d;
+      margin-bottom: 2rem;
+      font-size: 2.5rem;
+    }
+    .upload-section {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      margin-bottom: 2rem;
+    }
+    .upload-form {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input[type="file"] {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #e0d4c0;
+      border-radius: 8px;
+      background: #fafaf8;
+      cursor: pointer;
+      min-width: 200px;
+    }
+    input[type="file"]::-webkit-file-upload-button {
+      padding: 8px 16px;
+      background: #f5f1ea;
+      border: 1px solid #e0d4c0;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    button {
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #ea580c 0%, #d97706 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+    }
+    .files-section {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+    h3 {
+      color: #2d2d2d;
+      margin-bottom: 1rem;
+      font-size: 1.3rem;
+    }
+    ul {
+      list-style: none;
+    }
+    li {
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #fafaf8;
+      border-radius: 8px;
+      transition: background 0.2s, transform 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    li:hover {
+      background: #f5f1ea;
+    }
+    a {
+      color: #d97706;
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+    a:hover {
+      color: #ea580c;
+    }
+    a::before {
+      content: "📄";
+    }
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+    .delete-btn:hover {
+      background: #fee2e2;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #999;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    .logout-btn {
+      padding: 10px 24px;
+      background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(107, 114, 128, 0.3);
+    }
+  </style>
+  <script>
+    function cancelUpload() {
+      document.getElementById('fileInput').value = '';
+      document.getElementById('uploadForm').reset();
+    }
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>☁️ My Cloud Storage</h2>
+      <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+    
+    <div class="upload-section">
+      <h3>Upload Files</h3>
+      <form action="/upload" method="POST" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+        <input type="file" name="file" id="fileInput" multiple required>
+        {% if role == 'private' %}
+        <input type="password" name="file_password" placeholder="🔒 File Password (optional)" style="flex: 0.5; min-width: 180px;">
+        {% endif %}
+        <button type="submit">Upload</button>
+        <button type="button" onclick="cancelUpload()" style="background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);">Cancel</button>
+      </form>
+      <p id="fileCount" style="margin-top: 0.5rem; color: #666; font-size: 14px;"></p>
+    </div>
+
+    <div class="files-section">
+      <h3>Your Files</h3>
+      
+      <!-- Search and Filter Controls -->
+      <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          <input type="text" id="searchBox" placeholder="🔍 Search files..." 
+                 style="flex: 1; min-width: 200px; padding: 10px; border: 2px solid #e0d4c0; border-radius: 8px; font-size: 14px;">
+          <select id="sortBy" style="padding: 10px; border: 2px solid #e0d4c0; border-radius: 8px; font-size: 14px; cursor: pointer;">
+            <option value="newest">Sort: Newest First</option>
+            <option value="oldest">Sort: Oldest First</option>
+            <option value="name-asc">Sort: Name (A-Z)</option>
+            <option value="name-desc">Sort: Name (Z-A)</option>
+          </select>
+          <select id="filterType" style="padding: 10px; border: 2px solid #e0d4c0; border-radius: 8px; font-size: 14px; cursor: pointer;">
+            <option value="all">All File Types</option>
+            <option value="pdf">📄 PDF</option>
+            <option value="image">🖼️ Images</option>
+            <option value="video">🎥 Videos</option>
+            <option value="document">📝 Documents</option>
+            <option value="other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      
+      {% if files %}
+        <ul id="fileList">
+          {% for f in files %}
+            <li>
+              {% if role == 'admin' %}
+                <a href="/download/{{ f.path }}">
+                  <div>
+                    <div>
+                      {{ f.name }}
+                      {% if f.path in locks %}
+                      <span style="color: #FFD700; margin-left: 8px;">🔒</span>
+                      {% endif %}
+                    </div>
+                    <small style="color: #999; font-size: 11px;">📅 {{ f.date }}</small>
+                  </div>
+                </a>
+                <form action="/delete/{{ f.path }}" method="POST" style="display: inline;" onsubmit="return confirm('Delete {{ f.name }}?');">
+                  <button type="submit" class="delete-btn" title="Delete file">🗑️</button>
+                </form>
+              {% else %}
+                <span style="color: #2d2d2d; display: flex; align-items: center; gap: 8px;">
+                  <div>
+                    <div>
+                      📄 {{ f.name }}
+                      {% if f.path in locks %}
+                      <span style="color: #FFD700; margin-left: 8px;">🔒</span>
+                      {% endif %}
+                    </div>
+                    <small style="color: #999; font-size: 11px;">📅 {{ f.date }}</small>
+                  </div>
+                </span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state">No files uploaded yet</div>
+      {% endif %}
+    </div>
+  </div>
+  
+  <script>
+    function cancelUpload() {
+      document.getElementById('fileInput').value = '';
+      document.getElementById('fileCount').textContent = '';
+    }
+    
+    // Show file count
+    document.getElementById('fileInput').addEventListener('change', function() {
+      const fileCount = this.files.length;
+      const countText = document.getElementById('fileCount');
+      if (fileCount > 0) {
+        countText.textContent = fileCount === 1 ? '1 file selected' : `${fileCount} files selected`;
+      } else {
+        countText.textContent = '';
+      }
+    });
+    
+    // Search and Filter Functionality
+    const searchBox = document.getElementById('searchBox');
+    const sortBy = document.getElementById('sortBy');
+    const filterType = document.getElementById('filterType');
+    const fileList = document.getElementById('fileList');
+    
+    if (fileList) {
+      const fileItems = Array.from(fileList.getElementsByTagName('li'));
+      
+      function getFileExtension(filename) {
+        return filename.split('.').pop().toLowerCase();
+      }
+      
+      function getFileType(filename) {
+        const ext = getFileExtension(filename);
+        if (['pdf'].includes(ext)) return 'pdf';
+        if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext)) return 'image';
+        if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';
+        if (['doc', 'docx', 'txt', 'rtf', 'odt'].includes(ext)) return 'document';
+        return 'other';
+      }
+      
+      function filterAndSort() {
+        const searchTerm = searchBox.value.toLowerCase();
+        const sortOption = sortBy.value;
+        const typeFilter = filterType.value;
+        
+        // Filter
+        let visibleItems = fileItems.filter(item => {
+          const itemText = item.textContent.toLowerCase();
+          const matchesSearch = itemText.includes(searchTerm);
+          
+          if (typeFilter === 'all') return matchesSearch;
+          
+          const fileName = item.querySelector('div div')?.textContent.trim() || '';
+          const fileType = getFileType(fileName);
+          return matchesSearch && fileType === typeFilter;
+        });
+        
+        // Sort
+        visibleItems.sort((a, b) => {
+          const aName = a.querySelector('div div')?.textContent.trim() || '';
+          const bName = b.querySelector('div div')?.textContent.trim() || '';
+          const aDate = a.querySelector('small')?.textContent.replace('📅 ', '') || '';
+          const bDate = b.querySelector('small')?.textContent.replace('📅 ', '') || '';
+          
+          switch(sortOption) {
+            case 'newest':
+              return bDate.localeCompare(aDate);
+            case 'oldest':
+              return aDate.localeCompare(bDate);
+            case 'name-asc':
+              return aName.localeCompare(bName);
+            case 'name-desc':
+              return bName.localeCompare(aName);
+            default:
+              return 0;
+          }
+        });
+        
+        // Hide all items first
+        fileItems.forEach(item => item.style.display = 'none');
+        
+        // Show and reorder visible items
+        visibleItems.forEach((item, index) => {
+          item.style.display = 'flex';
+          item.style.order = index;
+        });
+        
+        // Show "no results" message if needed
+        const noResults = document.getElementById('noResults');
+        if (visibleItems.length === 0) {
+          if (!noResults) {
+            const msg = document.createElement('div');
+            msg.id = 'noResults';
+            msg.className = 'empty-state';
+            msg.innerHTML = 'No files match your search';
+            fileList.parentNode.insertBefore(msg, fileList.nextSibling);
+          }
+          fileList.style.display = 'none';
+        } else {
+          if (noResults) noResults.remove();
+          fileList.style.display = 'block';
+        }
+      }
+      
+      searchBox.addEventListener('input', filterAndSort);
+      sortBy.addEventListener('change', filterAndSort);
+      filterType.addEventListener('change', filterAndSort);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview - {{ filename }}</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: white;
+    }
+    .header {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(10px);
+    }
+    .filename {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .actions {
+      display: flex;
+      gap: 1rem;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .download-btn {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: white;
+    }
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .preview-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+    img {
+      max-width: 100%;
+      max-height: calc(100vh - 100px);
+      border-radius: 8px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+    video {
+      max-width: 100%;
+      max-height: calc(100vh - 100px);
+      border-radius: 8px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="filename">👁️ {{ filename }}</div>
+    <div class="actions">
+      <a href="/download/{{ filepath }}" class="btn download-btn">📥 Download</a>
+      <a href="/download-page" class="btn back-btn">← Back</a>
+    </div>
+  </div>
+  
+  <div class="preview-container">
+    {% set ext = filename.lower().split('.')[-1] %}
+    {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'] %}
+      <img src="/serve/{{ filepath }}" alt="{{ filename }}">
+    {% elif ext in ['mp4', 'webm', 'mov', 'avi', 'mkv'] %}
+      <video controls autoplay>
+        <source src="/serve/{{ filepath }}" type="video/{{ ext }}">
+        Your browser does not support the video tag.
+      </video>
+    {% endif %}
+  </div>
+</body>
+</html>

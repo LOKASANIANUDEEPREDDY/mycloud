@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download Files - My Cloud</title>
+  <link rel="stylesheet" href="/static/apple-style.css">
+  <style>
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 60px 40px;
+      animation: fadeInScale 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    h2 {
+      margin-bottom: 40px;
+      font-size: 48px;
+      font-weight: 700;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 24px;
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 15px;
+      transition: color 0.3s;
+    }
+    .back-link:hover {
+      color: #f5f5f7;
+    }
+    .search-bar {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 12px 20px;
+      margin-bottom: 32px;
+      color: #f5f5f7;
+    }
+    .search-bar::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    .file-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+    .file-card:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .file-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .file-name {
+      font-weight: 600;
+      margin-bottom: 8px;
+      word-break: break-word;
+      font-size: 14px;
+    }
+    .file-meta {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 12px;
+    }
+    .file-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .file-actions button, .file-actions a {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 70px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(0, 113, 227, 0.3);
+      color: #0071e3;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+    .badge.drive {
+      background: rgba(66, 133, 244, 0.3);
+      color: #4285F4;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>      background: white;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    h2 {
+      color: #2d2d2d;
+      font-size: 2.5rem;
+    }
+    .back-btn {
+      padding: 10px 20px;
+      background: white;
+      color: #d97706;
+      border: 2px solid #d97706;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .back-btn:hover {
+      background: #d97706;
+      color: white;
+    }
+    .files-section {
+      background: #fafaf8;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    h3 {
+      color: #2d2d2d;
+      margin-bottom: 1.5rem;
+      font-size: 1.3rem;
+    }
+    ul {
+      list-style: none;
+    }
+    li {
+      padding: 16px;
+      margin-bottom: 10px;
+      background: #fafaf8;
+      border-radius: 8px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 2px solid transparent;
+      animation: slideInLeft 0.5s ease-out;
+      animation-fill-mode: both;
+    }
+    li:nth-child(1) { animation-delay: 0.05s; }
+    li:nth-child(2) { animation-delay: 0.1s; }
+    li:nth-child(3) { animation-delay: 0.15s; }
+    li:nth-child(4) { animation-delay: 0.2s; }
+    li:nth-child(5) { animation-delay: 0.25s; }
+    li:hover {
+      background: #f5f1ea;
+      border-color: #e0d4c0;
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .file-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+    }
+    .file-icon {
+      font-size: 24px;
+    }
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    .download-btn {
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: inline-block;
+    }
+    .download-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    }
+    .request-btn {
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .request-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.4);
+    }
+    .request-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .delete-btn {
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .delete-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #666;
+    }
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 1rem;
+    }
+    .requests-icon {
+      font-size: 28px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s;
+      position: relative;
+      display: inline-block;
+    }
+    .requests-icon:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>📥 Download Files</h2>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        {% if role == 'admin' %}
+        <a href="/requests" class="requests-icon" title="View download requests">
+          🔔
+        </a>
+        {% endif %}
+        <a href="/choice" class="back-btn">← Back</a>
+      </div>
+    </div>
+    
+    <div class="files-section">
+      <h3>Available Files</h3>
+      
+      <!-- Search and Filter Controls -->
+      <div style="background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+          <input type="text" id="searchBox" placeholder="🔍 Search files..." 
+                 style="flex: 1; min-width: 200px; padding: 10px; border: 2px solid #e0d4c0; border-radius: 8px; font-size: 14px;">
+          <select id="sortBy" style="padding: 10px; border: 2px solid #e0d4c0; border-radius: 8px; font-size: 14px; cursor: pointer;">
+            <option value="newest">Sort: Newest First</option>
+            <option value="oldest">Sort: Oldest First</option>
+            <option value="name-asc">Sort: Name (A-Z)</option>
+            <option value="name-desc">Sort: Name (Z-A)</option>
+          </select>
+          <select id="filterType" style="padding: 10px; border: 2px solid #e0d4c0; border-radius: 8px; font-size: 14px; cursor: pointer;">
+            <option value="all">All File Types</option>
+            <option value="pdf">📄 PDF</option>
+            <option value="image">🖼️ Images</option>
+            <option value="video">🎥 Videos</option>
+            <option value="document">📝 Documents</option>
+            <option value="other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+      
+      {% if files %}
+      <ul id="fileList">
+        {% for file in files %}
+        <li>
+          <div class="file-name">
+            <span class="file-icon" id="icon-{{ loop.index }}">📄</span>
+            <div>
+              <div id="filename-{{ loop.index }}">
+                {{ file.name }}
+                {% if file.path in locks %}
+                <span style="color: #FFD700; margin-left: 8px;">🔒</span>
+                {% endif %}
+                {% if file.get('source') == 'drive' %}
+                <span style="background: #4285F4; color: white; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 8px;">Drive</span>
+                {% endif %}
+              </div>
+              <small style="color: #999; font-size: 12px;">📅 {{ file.date }}</small>
+            </div>
+          </div>
+          <div class="action-buttons">
+            {% if file.get('source') == 'drive' %}
+            <a href="{{ file.get('webViewLink', '#') }}" target="_blank" class="download-btn">View in Drive</a>
+            {% elif role == 'admin' %}
+            <a href="/download/{{ file.path }}" class="download-btn">Download</a>
+            <form method="POST" action="/delete/{{ file.path }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this file?');">
+              <button type="submit" class="delete-btn">Delete</button>
+            </form>
+            {% else %}
+              {% if file.path in approved_files %}
+                {% if file.path in locks %}
+                <a href="/lock/{{ file.path }}" class="download-btn">🔒 Unlock & Download</a>
+                {% else %}
+                <a href="/download/{{ file.path }}" class="download-btn">✓ Download</a>
+                {% endif %}
+              {% else %}
+              <button class="request-btn" onclick="requestDownload('{{ file.path }}', this)">Request Download</button>
+              {% endif %}
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>No files uploaded yet</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    function requestDownload(filename, button) {
+      fetch('/request-download', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'filename=' + encodeURIComponent(filename)
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          button.textContent = '✓ Requested';
+          button.disabled = true;
+          alert('Download request sent to admin successfully!');
+        } else {
+          alert(data.message);
+        }
+      })
+      .catch(error => {
+        alert('Error sending request');
+      });
+    }
+    
+    // Search and Filter Functionality
+    const searchBox = document.getElementById('searchBox');
+    const sortBy = document.getElementById('sortBy');
+    const filterType = document.getElementById('filterType');
+    const fileList = document.getElementById('fileList');
+    
+    // Set file type icons
+    function setFileIcons() {
+      {% for file in files %}
+      const filename{{ loop.index }} = document.getElementById('filename-{{ loop.index }}');
+      const icon{{ loop.index }} = document.getElementById('icon-{{ loop.index }}');
+      if (filename{{ loop.index }} && icon{{ loop.index }}) {
+        const name = '{{ file.name }}'.toLowerCase();
+        if (name.endsWith('.pdf')) icon{{ loop.index }}.textContent = '📄';
+        else if (name.match(/\.(jpg|jpeg|png|gif|bmp|webp)$/)) icon{{ loop.index }}.textContent = '🖼️';
+        else if (name.match(/\.(mp4|webm|mov|avi|mkv)$/)) icon{{ loop.index }}.textContent = '🎥';
+        else if (name.match(/\.(mp3|wav|ogg|m4a)$/)) icon{{ loop.index }}.textContent = '🎵';
+        else if (name.match(/\.(doc|docx|txt|rtf|odt)$/)) icon{{ loop.index }}.textContent = '📝';
+        else if (name.match(/\.(xls|xlsx|csv)$/)) icon{{ loop.index }}.textContent = '📊';
+        else if (name.match(/\.(zip|rar|7z|tar|gz)$/)) icon{{ loop.index }}.textContent = '📦';
+        else if (name.match(/\.(exe|msi|dmg|app)$/)) icon{{ loop.index }}.textContent = '⚙️';
+        else icon{{ loop.index }}.textContent = '📄';
+      }
+      {% endfor %}
+    }
+    setFileIcons();
+    
+    if (fileList) {
+      const fileItems = Array.from(fileList.getElementsByTagName('li'));
+      
+      function getFileExtension(filename) {
+        return filename.split('.').pop().toLowerCase();
+      }
+      
+      function getFileType(filename) {
+        const ext = getFileExtension(filename);
+        if (['pdf'].includes(ext)) return 'pdf';
+        if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].includes(ext)) return 'image';
+        if (['mp4', 'webm', 'mov', 'avi', 'mkv'].includes(ext)) return 'video';
+        if (['doc', 'docx', 'txt', 'rtf', 'odt'].includes(ext)) return 'document';
+        return 'other';
+      }
+      
+      function filterAndSort() {
+        const searchTerm = searchBox.value.toLowerCase();
+        const sortOption = sortBy.value;
+        const typeFilter = filterType.value;
+        
+        // Filter
+        let visibleItems = fileItems.filter(item => {
+          const fileName = item.querySelector('.file-name').textContent.toLowerCase();
+          const matchesSearch = fileName.includes(searchTerm);
+          
+          if (typeFilter === 'all') return matchesSearch;
+          
+          const fileNameText = item.querySelector('.file-name div div').textContent.trim();
+          const fileType = getFileType(fileNameText);
+          return matchesSearch && fileType === typeFilter;
+        });
+        
+        // Sort
+        visibleItems.sort((a, b) => {
+          const aName = a.querySelector('.file-name div div').textContent.trim();
+          const bName = b.querySelector('.file-name div div').textContent.trim();
+          const aDate = a.querySelector('small').textContent.replace('📅 ', '');
+          const bDate = b.querySelector('small').textContent.replace('📅 ', '');
+          
+          switch(sortOption) {
+            case 'newest':
+              return bDate.localeCompare(aDate);
+            case 'oldest':
+              return aDate.localeCompare(bDate);
+            case 'name-asc':
+              return aName.localeCompare(bName);
+            case 'name-desc':
+              return bName.localeCompare(aName);
+            default:
+              return 0;
+          }
+        });
+        
+        // Hide all items first
+        fileItems.forEach(item => item.style.display = 'none');
+        
+        // Show and reorder visible items
+        visibleItems.forEach((item, index) => {
+          item.style.display = 'flex';
+          item.style.order = index;
+        });
+        
+        // Show "no results" message if needed
+        const noResults = document.getElementById('noResults');
+        if (visibleItems.length === 0) {
+          if (!noResults) {
+            const msg = document.createElement('div');
+            msg.id = 'noResults';
+            msg.className = 'empty-state';
+            msg.innerHTML = '<div class="empty-icon">🔍</div><p>No files match your search</p>';
+            fileList.parentNode.insertBefore(msg, fileList.nextSibling);
+          }
+          fileList.style.display = 'none';
+        } else {
+          if (noResults) noResults.remove();
+          fileList.style.display = 'block';
+        }
+      }
+      
+      searchBox.addEventListener('input', filterAndSort);
+      sortBy.addEventListener('change', filterAndSort);
+      filterType.addEventListener('change', filterAndSort);
+    }
+  </script>
+</body>
+</html>
